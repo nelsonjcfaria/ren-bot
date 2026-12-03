@@ -20,6 +20,12 @@ try:
 except Exception:
     pass
 
+try:
+    with open("photos_quase.json") as f:
+        PHOTOS_JSON["quase"] = json.load(f)["quase"]
+except:
+    pass
+
 def foto_url_aleatoria(tipo):
     lista = PHOTOS_JSON.get(tipo, [])
     if lista:
