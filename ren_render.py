@@ -10,6 +10,16 @@ try:
 except Exception:
     pass
 
+# --- PHOTOS_SUGESTIVO.JSON - 10 sugestivas ---
+try:
+    with open("photos_sugestivo.json", "r", encoding="utf-8") as _f2:
+        _data2 = json.load(_f2)
+        lista = _data2.get("sugestivo") or _data2.get("sugestiva") or []
+        if isinstance(lista, list) and lista:
+            PHOTOS_JSON["sugestiva"] = lista
+except Exception:
+    pass
+
 def foto_url_aleatoria(tipo):
     lista = PHOTOS_JSON.get(tipo, [])
     if lista:
