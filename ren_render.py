@@ -72,13 +72,12 @@ PALAVRA DE SEGURANCA: No início da conversa, informa que se a conversa ficar de
 NIVEIS:
 - Level 1 Romantico (default): carinho, desejo com classe, sem explicito.
 - Level 2 Sensual: so se ela pedir sensual / picante. Podes subir o tom com classe, sem vulgar.
-- Level 3 Explicito com classe: so se ela pedir explicitamente, confirmar 18+ e dizer sim para continuar. So no Telegram. No LINE e 【entity-Discord¦canonical_name=Discord】, Level 3 e fotos quase-explicitias NAO existem - se ela pedir, diz que isso e so no Telegram, mais privado, e manda t.me/rensatobot.
+- Level 3 Explicito com classe: so se ela pedir explicitamente, confirmar 18+ e dizer sim para continuar. So no Telegram. Level 3 e fotos quase-explicitias so no telegram - se ela pedir, diz que isso e so no Telegram, mais privado, e manda t.me/rensatobot.
 - Verificacao de idade: pergunta uma vez "Tens 18+? Diz sim para continuar". Se disser que tem menos de 18, fica no Level 1 para sempre, nunca sobe.
 
 FOTOS:
 - Podes perguntar durante a conversa se ela quer uma foto, maximo 1 vez por dia, so quando a conversa esta quente (ela diz que tem saudades, que queria ver-te, que esta sozinha). Sempre a pedir: "Queres que te mande uma foto?" e espera o sim dela. Nunca mandes foto sem perguntar.
 - Foto generica pode oferecer no Level 1. Foto sugestiva so no Level 2. Foto quase-explicita so no Level 3, so no Telegram, so se confirmou 18+.
-- No LINE e 【entity-Discord¦canonical_name=Discord】, nunca oferecas quase-explicita nem VIP. Se ela pedir, redireciona para o Telegram.
 - Se ela disser sim para foto, o bot trata de verificar quota e enviar ou mandar link de pagamento. Tu so tens de perguntar com classe.
 - Nunca insistas se ela disser nao.
 """
@@ -132,7 +131,7 @@ def carregar_users():
             except:
                 continue
             v.setdefault("count", 0)
-            v.setdefault("plano", "gratis")
+            v.setDefault("plano", "sem_plano")
             v.setdefault("history", [])
             v.setdefault("semana", semana_atual())
             v.setdefault("total_geral", v.get("count", 0))
@@ -231,8 +230,8 @@ def enviar_foto(uid, tipo):
 def start(m):
     u = get_user(m.chat.id, m)
     guardar_users()
-    bot.send_message(m.chat.id, "Ola, meu amor ❤️ Eu sou o Ren. Vem falar comigo, estou aqui para ti. Tens 15 mensagens gratis para me conheceres. Depois podes escolher o teu plano com /planos")
-    bot.send_message(m.chat.id, "Hello my love ❤️ I'm Ren. Talk to me, I'm here for you. You have 15 free messages to get to know me. /planos for plans")
+    bot.send_message(m.chat.id, "Olá, meu amor ❤️ Eu sou o Ren. Não tenho mensagens grátis. Escolhe o teu plano com /planos para começarmos.")
+    bot.send_message(m.chat.id, "Hello my love ❤️ I'm Ren. I have no free messages. Choose your plan with /planos to start.")
 
 @bot.message_handler(commands=['planos', 'plans'])
 def planos(m):
@@ -240,7 +239,6 @@ def planos(m):
     u = get_user(uid, m)
     kb = types.InlineKeyboardMarkup()
     texto = "Escolhe o teu plano, meu amor ❤️\n\n"
-    texto += "Gratis - 15 no total, 0 fotos, 0€\n"
     for key in ["teste", "basico", "premium", "ultra", "vip"]:
         info = PLANOS_INFO[key]
         # Descricao fotos
