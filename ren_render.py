@@ -406,8 +406,8 @@ def chat(m):
         for key in ["teste", "basico", "premium", "ultra", "vip"]:
             info = PLANOS_INFO[key]
             kb.add(types.InlineKeyboardButton(f"{info['nome']} {info['preco']}", url=link_com_id(info['link'], uid)))
-        bbot.send_message(m.chat.id, "Meu amor, que bom ter-te aqui ❤️ Para falarmos à vontade, sem pararmos, escolhe o teu plano abaixo. Assim que o pagamento for confirmado, começamos logo.", reply_markup=kb)
-bot.send_message(m.chat.id, "My love, so good to have you here ❤️ To talk freely, without stopping, choose your plan below. As soon as payment is confirmed, we start right away."), reply_markup=kb)
+    bot.send_message(m.chat.id, "Meu amor, que bom ter-te aqui ❤️ Para falarmos à vontade, sem pararmos, escolhe o teu plano abaixo. Assim que o pagamento for confirmado, começamos logo.", reply_markup=kb)
+    bot.send_message(m.chat.id, "My love, so good to have you here ❤️ To talk freely, without stopping, choose your plan below. As soon as payment is confirmed, we start right away.")
         return
 
     agora = datetime.now().strftime("%Y-%m-%d %H:%M")
