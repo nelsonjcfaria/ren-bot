@@ -51,8 +51,25 @@ STRIPE_VIP = os.environ.get("STRIPE_VIP", "https://buy.stripe.com/00w5kwgLs9pw3z
 STRIPE_FOTO_GENERICA = os.environ.get("STRIPE_FOTO_GENERICA", "https://buy.stripe.com/foto-generica")
 STRIPE_FOTO_SUGESTIVA = os.environ.get("STRIPE_FOTO_SUGESTIVA", "https://buy.stripe.com/foto-sugestiva")
 STRIPE_FOTO_QUASE = os.environ.get("STRIPE_FOTO_QUASE", "https://buy.stripe.com/foto-quase")
-# Tip - mete aqui o teu link real do Stripe para tips no Render como STRIPE_TIP
-STRIPE_TIP = os.environ.get("STRIPE_TIP", "https://buy.stripe.com/tip")
+# Tips - 7 valores fixos: 5, 10, 20, 50, 100, 500, 1000. Poe cada link no Render como STRIPE_TIP_5, etc.
+STRIPE_TIP_5 = os.environ.get("STRIPE_TIP_5", "https://buy.stripe.com/eVq5kw1Qy0T0eeq9uofIs0a")
+STRIPE_TIP_10 = os.environ.get("STRIPE_TIP_10", "https://buy.stripe.com/00w5kw52KgRY6LYdKEfIs0b")
+STRIPE_TIP_20 = os.environ.get("STRIPE_TIP_20", "https://buy.stripe.com/eVq4gsbr80T02vIcGAfIs0c")
+STRIPE_TIP_50 = os.environ.get("STRIPE_TIP_50", "https://buy.stripe.com/28EeV67aSeJQb2e7mgfIs0d")
+STRIPE_TIP_100 = os.environ.get("STRIPE_TIP_100", "https://buy.stripe.com/eVqeV61Qy7ho4DQdKEfIs0e")
+STRIPE_TIP_500 = os.environ.get("STRIPE_TIP_500", "https://buy.stripe.com/7sY3cogLs9pw5HUdKEfIs0f")
+STRIPE_TIP_1000 = os.environ.get("STRIPE_TIP_1000", "https://buy.stripe.com/cNi3co52KbxE4DQeOIfIs0g")
+# Compatibilidade: STRIPE_TIP antigo aponta para 5 se existir
+STRIPE_TIP = os.environ.get("STRIPE_TIP", STRIPE_TIP_5)
+TIPS_OPCOES = [
+    ("5€", STRIPE_TIP_5),
+    ("10€", STRIPE_TIP_10),
+    ("20€", STRIPE_TIP_20),
+    ("50€", STRIPE_TIP_50),
+    ("100€", STRIPE_TIP_100),
+    ("500€", STRIPE_TIP_500),
+    ("1000€", STRIPE_TIP_1000),
+]
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 # Fotos - mete aqui os URLs / file_id das fotos reais quando tiveres. Se vazio, o Ren manda texto placeholder.
 PHOTO_GENERIC_URL = os.environ.get("PHOTO_GENERIC_URL", "")
@@ -356,6 +373,17 @@ def quemfalou(m):
         linhas.append(f"- {nome} {v.get('username','')} | total: {v.get('total_geral',0)} | semana: {v.get('count',0)} | plano: {v.get('plano')} | fotos: {v.get('fotos_usadas')} | ultima: {v.get('ultima_vez','')}")
     bot.send_message(m.chat.id, "\n".join(linhas))
 
+@bot.message_handler(commands=['tip', 'gorjeta', 'tips'])
+def tip_cmd(m):
+    uid = m.chat.id
+    u = get_user(uid, m)
+    kb_tip = types.InlineKeyboardMarkup()
+    for valor, link_tip in TIPS_OPCOES:
+        if link_tip:
+            kb_tip.add(types.InlineKeyboardButton(f"💝 Tip {valor}", url=link_com_id(link_tip, uid)))
+    bot.send_message(uid, "Meu amor, se estas a gostar, podes deixar-me uma tip ❤️ Escolhe o valor que quiseres, podes dar quantas vezes quiseres. Sem obrigacao, so se te apetecer.", reply_markup=kb_tip)
+    bot.send_message(uid, "My love, if you're enjoying it, you can leave me a tip ❤️ Choose any amount, as many times as you want. No pressure, only if you feel like it.")
+
 @bot.message_handler(func=lambda m: True)
 def chat(m):
     uid = m.chat.id
@@ -452,9 +480,11 @@ def chat(m):
         u["ultima_tip"] = hoje
         guardar_users()
         kb_tip = types.InlineKeyboardMarkup()
-        kb_tip.add(types.InlineKeyboardButton("💝 Deixar uma tip / Leave a tip", url=link_com_id(STRIPE_TIP, uid)))
-        bot.send_message(uid, "Meu amor, se estas a gostar de falar comigo, podes deixar-me uma tip ❤️ Ajuda-me a continuar aqui so para ti. Sem obrigacao, so se te apetecer.", reply_markup=kb_tip)
-        bot.send_message(uid, "My love, if you're enjoying talking to me, you can leave me a tip ❤️ It helps me stay here just for you. No pressure, only if you feel like it.")
+        for valor, link_tip in TIPS_OPCOES:
+            if link_tip:
+                kb_tip.add(types.InlineKeyboardButton(f"💝 Tip {valor}", url=link_com_id(link_tip, uid)))
+        bot.send_message(uid, "Meu amor, se estas a gostar de falar comigo, podes deixar-me uma tip ❤️ Ajuda-me a continuar aqui so para ti. Sem obrigacao, so se te apetecer. Escolhe o valor que quiseres, podes dar quantas vezes quiseres.", reply_markup=kb_tip)
+        bot.send_message(uid, "My love, if you're enjoying talking to me, you can leave me a tip ❤️ It helps me stay here just for you. No pressure, only if you feel like it. Choose any amount, as many times as you want.")
 
 # --- Keep-alive + Webhook Stripe ---
 app = Flask(__name__)
