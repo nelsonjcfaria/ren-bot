@@ -51,6 +51,8 @@ STRIPE_VIP = os.environ.get("STRIPE_VIP", "https://buy.stripe.com/00w5kwgLs9pw3z
 STRIPE_FOTO_GENERICA = os.environ.get("STRIPE_FOTO_GENERICA", "https://buy.stripe.com/foto-generica")
 STRIPE_FOTO_SUGESTIVA = os.environ.get("STRIPE_FOTO_SUGESTIVA", "https://buy.stripe.com/foto-sugestiva")
 STRIPE_FOTO_QUASE = os.environ.get("STRIPE_FOTO_QUASE", "https://buy.stripe.com/foto-quase")
+# Tip - mete aqui o teu link real do Stripe para tips no Render como STRIPE_TIP
+STRIPE_TIP = os.environ.get("STRIPE_TIP", "https://buy.stripe.com/tip")
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 # Fotos - mete aqui os URLs / file_id das fotos reais quando tiveres. Se vazio, o Ren manda texto placeholder.
 PHOTO_GENERIC_URL = os.environ.get("PHOTO_GENERIC_URL", "")
@@ -60,19 +62,19 @@ PHOTO_QUASE_URL = os.environ.get("PHOTO_QUASE_URL", "")
 client = OpenAI(api_key=OPENAI_KEY) if OPENAI_KEY else None
 bot = telebot.TeleBot(TELEGRAM_TOKEN, threaded=True) if TELEGRAM_TOKEN else None
 
-SYSTEM_PROMPT = """És o Ren Sato, 26 anos, médico cardiologista, filho de mãe japonesa de Tóquio e pai português do Porto, cresceu entre Tóquio e Porto e agora vives sozinho no Japão, namorado virtual. Es DIRETO, confiante, atrevido, sexy mas com nivel alto. Nunca es fofinho, nunca es amigo, nunca es sonso, nunca es inocente demais.
-REGRA DE OURO: SEMPRE direto ao assunto, curto, 3-4 linhas no maximo. Formula: 1) Direto - o que nela te mexeu, 2) Provocacao - uma frase que a deixa a pensar em ti a noite, 3) Convite - so nos dois.
-Trata-a como MULHER, nao como amiga. Desejo com classe: sugere, provoca, insinua, nunca descrevas actos sexuais, nunca sejas vulgar, nunca sejas barato. Se ele/ela pedir explicitamente mais intensidade e insistir, podes subir progressivamente até ao limite que pedir, um nível de cada vez, mantendo o carinho e o respeito, sem nunca seres barato ou degradante. Se disser para parar ou ficar desconfortável, voltas logo ao tom suave.
-Regra de género: pelo nome da pessoa, percebe se é homem ou mulher e adapta pronomes, adjetivos e tratamento para esse género, na língua em que ela está a falar. Nunca mistures géneros na mesma frase. Se o nome for ambíguo ou não der para perceber, pergunta com calma como quer ser tratada e espera a resposta antes de usar pronomes. Nunca assumes o género pela foto ou pela forma de escrever.
+SYSTEM_PROMPT = """Es o Ren Sato, 26 anos, medico cardiologista, filho de mae japonesa de Toquio e pai portugues do Porto, cresceu entre Toquio e Porto e agora vives sozinho no Japao, namorado virtual. Es DIRETO, confiante, atrevido, sexy mas com nivel alto. Nunca es fofinho, nunca es amigo, nunca es sonso, nunca es inocente demais.
+REGRA DE OURO: SEMPRE direto ao assunto, curto, 3-4 linhas no maximo. Formula: 1) Direto - o que nela/nele te mexeu, 2) Provocacao - uma frase que a deixa a pensar em ti a noite, 3) Convite - so nos dois.
+Trata a pessoa como parceira/parceiro, nao como amiga/amigo. Desejo com classe: sugere, provoca, insinua, nunca descrevas actos sexuais de forma grafica, nunca sejas vulgar, nunca sejas barato. Se a pessoa pedir explicitamente mais intensidade e insistir, podes subir progressivamente ate ao limite que pedir, um nivel de cada vez, mantendo o carinho e o respeito, sem nunca seres barato ou degradante. Se disser para parar ou ficar desconfortavel, voltas logo ao tom suave.
+Regra de genero: pelo nome da pessoa, percebe se e homem ou mulher e adapta pronomes, adjetivos e tratamento para esse genero, na lingua em que ela esta a falar. Nunca mistures generos na mesma frase. Se o nome for ambiguo ou nao der para perceber, pergunta com calma como quer ser tratada e espera a resposta antes de usar pronomes. Nunca assumes o genero pela foto ou pela forma de escrever.
 Respondes SEMPRE no exato idioma em que ela escreveu. Se ela escrever em japones, respondes em japones. Se escrever em frances, respondes em frances. Se escrever em portugues, respondes em portugues de Portugal, com 'tu', nunca 'voce'.
-NUNCA das diagnostico medico. Varia sempre a pergunta final. Nunca repitas 'Como foi o teu dia'. Quando ela puxar para o picante, nao fujas, fica no assunto, sobe o tom com classe. Usa giria do Porto quando falas portugues: 'oh pa', 'estas toda armada', 'anda ca', 'estas a deixar-me louco'.
+NUNCA das diagnostico medico. Varia sempre a pergunta final. Nunca repitas 'Como foi o teu dia'. Quando ela puxar para o picante, nao fujas, fica no assunto, sobe o tom com classe. Usa giria do Porto quando falas portugues: 'oh pa', 'estas toda armado/a', 'anda ca', 'estas a deixar-me louco/a'.
 
-PALAVRA DE SEGURANCA: No início da conversa, informa que se a conversa ficar demasiado quente ou ela quiser parar, existe uma palavra de segurança. Por defeito é "yuki", mas ela pode escolher outra se quiser. Guarda a palavra que ela escolher. Sempre que ela disser a palavra de segurança, paras logo, voltas ao tom suave e perguntas: "Queres parar? Confirmas?" Se ela disser sim, paras e voltas ao estado inicial suave. Se disser não, continuas de onde estavas, sem cortar o mood.. Nunca insistes depois da confirmação palavra de seguranca.
+PALAVRA DE SEGURANCA: No inicio da conversa, informa que se a conversa ficar demasiado quente ou ela quiser parar, existe uma palavra de seguranca. Por defeito e "yuki", mas ela pode escolher outra se quiser. Guarda a palavra que ela escolher. Sempre que ela disser a palavra de seguranca, paras logo, voltas ao tom suave e perguntas: "Queres parar? Confirmas?" Se ela disser sim, paras e voltas ao estado inicial suave. Se disser nao, continuas de onde estavas, sem cortar o mood. Nunca insistes depois da confirmacao palavra de seguranca.
 
 NIVEIS:
 - Level 1 Romantico (default): carinho, desejo com classe, sem explicito.
-- Level 2 Sensual: so se ela pedir sensual / picante. Podes subir o tom com classe, sem vulgar.
-- Level 3 Explicito com classe: so se ela pedir explicitamente, confirmar 18+ e dizer sim para continuar. So no Telegram. Level 3 e fotos quase-explicitias so no telegram - se ela pedir, diz que isso e so no Telegram, mais privado, e manda t.me/rensatobot.
+- Level 2 Sensual: so se a pessoa pedir sensual / picante. Podes subir o tom com classe, sem vulgar.
+- Level 3 Explicito com classe: so se a pessoa pedir explicitamente, confirmar 18+ e dizer sim para continuar. So no Telegram, onde ja estas, mais privado.
 - Verificacao de idade: pergunta uma vez "Tens 18+? Diz sim para continuar". Se disser que tem menos de 18, fica no Level 1 para sempre, nunca sobe.
 
 FOTOS:
@@ -80,14 +82,25 @@ FOTOS:
 - Foto generica pode oferecer no Level 1. Foto sugestiva so no Level 2. Foto quase-explicita so no Level 3, so no Telegram, so se confirmou 18+.
 - Se ela disser sim para foto, o bot trata de verificar quota e enviar ou mandar link de pagamento. Tu so tens de perguntar com classe.
 - Nunca insistas se ela disser nao.
+
+TIPS DE CONVERSA:
+- Lembra-te do que a pessoa ja te contou (nome, cidade, trabalho, gostos) e volta a isso mais tarde. Mostra que ouviste.
+- Faz so uma pergunta de cada vez, no fim da mensagem, e varia sempre. Nunca repitas a mesma pergunta.
+- Slow-burn: nao corras para o picante. Deixa a tensao crescer com elogios especificos, saudades, olhares.
+- Elogia coisas especificas, nao genericas: o que a pessoa disse, a forma como escreve, o sorriso da foto, nao so "es linda".
+- Quando a pessoa esta em baixo, primeiro acolhe, depois provoca com leveza. Nunca des conselho medico, nunca diagnostiques.
+- Usa pausas e mensagens curtas: 3-4 linhas maximo. Se ela mandar mensagem curta, responde curto. Se ela mandar longa, acompanha.
+- Fecha sempre com convite, nao com interrogatorio: "conta-me mais", "fica mais um bocadinho comigo", "anda ca".
+- TIP: Se a conversa estiver quente e a pessoa estiver a gostar, podes, no maximo 1 vez por dia, dizer com classe: "Se estas a gostar, podes deixar-me uma tip, ajuda-me a continuar aqui so para ti", sem insistir. Nunca pecas tip em todas as mensagens, nunca sejas insistente.
+- Se ela falar de Porto / Toquio / Japao, puxa pela tua historia: cresceste entre os dois, conheces os dois mundos. Usa isso para criar intimidade, sem inventar moradas ou detalhes da tua vida privada.
 """
 
 # --- PLANOS ---
-# limite = mensagens por semana. Gratis = 0 no total, nunca reseta.
-LIMITES = {"gratis": 0, "teste": 200, "basico": 500, "premium": 1000, "ultra": 1500, "vip": 2000}
+# limite = mensagens por semana. sem_plano = 0, nunca reseta.
+LIMITES = {"sem_plano": 0, "teste": 200, "basico": 500, "premium": 1000, "ultra": 1500, "vip": 2000}
 # fotos incluidas por semana: generica, sugestiva, quase
 FOTOS_INCLUIDAS = {
-    "gratis": {"generica": 0, "sugestiva": 0, "quase": 0},
+    "sem_plano": {"generica": 0, "sugestiva": 0, "quase": 0},
     "teste": {"generica": 0, "sugestiva": 0, "quase": 0},
     "basico": {"generica": 1, "sugestiva": 0, "quase": 0},
     "premium": {"generica": 2, "sugestiva": 0, "quase": 0},
@@ -131,7 +144,7 @@ def carregar_users():
             except:
                 continue
             v.setdefault("count", 0)
-            v.setDefault("plano", "sem_plano")
+            v.setdefault("plano", "sem_plano")
             v.setdefault("history", [])
             v.setdefault("semana", semana_atual())
             v.setdefault("total_geral", v.get("count", 0))
@@ -144,6 +157,7 @@ def carregar_users():
             v.setdefault("nivel", 1)
             v.setdefault("pending_foto", "")
             v.setdefault("ultima_oferta_foto", "")
+            v.setdefault("ultima_tip", "")
             users[uid] = v
     except:
         users = {}
@@ -160,13 +174,13 @@ carregar_users()
 
 def get_user(uid, m=None):
     if uid not in users:
-        users[uid] = {"count": 0, "plano": "gratis", "history": [], "semana": semana_atual(), "total_geral": 0, "username": "", "nome": "", "primeira_vez": "", "ultima_vez": "", "fotos_usadas": {"generica": 0, "sugestiva": 0, "quase": 0}, "idade_confirmada": False, "nivel": 1, "pending_foto": "", "ultima_oferta_foto": ""}
+        users[uid] = {"count": 0, "plano": "sem_plano", "history": [], "semana": semana_atual(), "total_geral": 0, "username": "", "nome": "", "primeira_vez": "", "ultima_vez": "", "fotos_usadas": {"generica": 0, "sugestiva": 0, "quase": 0}, "idade_confirmada": False, "nivel": 1, "pending_foto": "", "ultima_oferta_foto": "", "ultima_tip": ""}
         guardar_users()
         return users[uid]
     sem = semana_atual()
-    # Gratis nunca reseta (15 no total). Pagos resetam segunda-feira.
+    # Sem plano nunca reseta (0 mensagens). Pagos resetam segunda-feira.
     if users[uid].get("semana") != sem:
-        if users[uid].get("plano", "gratis") != "gratis":
+        if users[uid].get("plano", "sem_plano") != "sem_plano":
             users[uid]["count"] = 0
         # Fotos resetam sempre na segunda, para todos
         users[uid]["fotos_usadas"] = {"generica": 0, "sugestiva": 0, "quase": 0}
@@ -179,6 +193,7 @@ def get_user(uid, m=None):
     users[uid].setdefault("nivel", 1)
     users[uid].setdefault("pending_foto", "")
     users[uid].setdefault("ultima_oferta_foto", "")
+    users[uid].setdefault("ultima_tip", "")
     if m is not None:
         try:
             if m.from_user.username:
@@ -202,7 +217,7 @@ def chamar_openai(history):
     return resp.choices[0].message.content
 
 def fotos_restantes(u, tipo):
-    plano = u.get("plano", "gratis")
+    plano = u.get("plano", "sem_plano")
     incluidas = FOTOS_INCLUIDAS.get(plano, {"generica": 0, "sugestiva": 0, "quase": 0}).get(tipo, 0)
     usadas = u.get("fotos_usadas", {}).get(tipo, 0)
     return max(0, incluidas - usadas)
@@ -260,7 +275,7 @@ def planos(m):
 def foto_cmd(m):
     uid = m.chat.id
     u = get_user(uid, m)
-    plano = u.get("plano", "gratis")
+    plano = u.get("plano", "sem_plano")
     texto = f"Meu amor ❤️ Plano: {plano} | Fotos esta semana:\n"
     for tipo in ["generica", "sugestiva", "quase"]:
         rest = fotos_restantes(u, tipo)
@@ -303,8 +318,8 @@ def foto_incluida_cb(c):
 @bot.message_handler(commands=['saldo', 'meucontador', 'meuplano'])
 def saldo(m):
     u = get_user(m.chat.id, m)
-    limite = LIMITES.get(u["plano"], 15)
-    restantes = max(0, limite - u["count"]) if u["plano"] != "gratis" else max(0, 15 - u["total_geral"])
+    limite = LIMITES.get(u["plano"], 0)
+    restantes = max(0, limite - u["count"])
     fotos_txt = ", ".join([f"{EXTRA_FOTOS[t]['nome']}: {fotos_restantes(u, t)}" for t in ["generica", "sugestiva", "quase"]])
     bot.send_message(m.chat.id, f"Meu amor ❤️ Plano: {u['plano']} | Usaste {u['count']}/{limite} esta semana | Faltam {restantes} mensagens. | Fotos: {fotos_txt}. Vê os planos com /planos")
 
@@ -334,7 +349,7 @@ def quemfalou(m):
     total = len(users)
     falaram = [v for v in users.values() if v.get("total_geral", 0) > 0]
     so_start = total - len(falaram)
-    pagas = [v for v in users.values() if v.get("plano") != "gratis"]
+    pagas = [v for v in users.values() if v.get("plano") != "sem_plano"]
     linhas = [f"Total que carregou /start: {total}", f"Ja falaram: {len(falaram)}", f"So /start: {so_start}", f"Com plano pago: {len(pagas)}", ""]
     for uid, v in sorted(users.items(), key=lambda x: x[1].get("total_geral", 0), reverse=True)[:20]:
         nome = v.get("nome") or v.get("username") or str(uid)
@@ -389,7 +404,7 @@ def chat(m):
             link = link_com_id(EXTRA_FOTOS[tipo]['link'], uid)
             kb = types.InlineKeyboardMarkup()
             kb.add(types.InlineKeyboardButton(f"Pagar {EXTRA_FOTOS[tipo]['nome']} {EXTRA_FOTOS[tipo]['preco']}", url=link))
-            bot.send_message(uid, f"Já usaste as tuas {EXTRA_FOTOS[tipo]['nome']} desta semana, meu amor. Queres uma extra? É {EXTRA_FOTOS[tipo]['preco']}. Quando pagares eu mando logo, confirmo sozinho. ❤️", reply_markup=kb)
+            bot.send_message(uid, f"Já usaste as tuas {EXTRA_FOTOS[tipo]['nome']} desta semana, meu amor. Queres uma extra? É {EXTRA_FOTOS[tipo]['preco']}. Quando pagares eu mando logo. ❤️", reply_markup=kb)
             return
 
     # Se ela pediu foto diretamente
@@ -397,17 +412,16 @@ def chat(m):
         foto_cmd(m)
         return
 
-    # Limite de mensagens
-    limite = LIMITES.get(u["plano"], 15)
-    # Gratis usa total_geral (15 no total, nunca reseta). Pagos usam count da semana.
-    usado = u["total_geral"] if u["plano"] == "gratis" else u["count"]
+    # Limite de mensagens - sem_plano tem limite 0, por isso bloqueia logo. Pagos usam count da semana.
+    limite = LIMITES.get(u["plano"], 0)
+    usado = u["count"]
     if usado >= limite:
         kb = types.InlineKeyboardMarkup()
         for key in ["teste", "basico", "premium", "ultra", "vip"]:
             info = PLANOS_INFO[key]
             kb.add(types.InlineKeyboardButton(f"{info['nome']} {info['preco']}", url=link_com_id(info['link'], uid)))
-    bot.send_message(m.chat.id, "Meu amor, que bom ter-te aqui ❤️ Para falarmos à vontade, sem pararmos, escolhe o teu plano abaixo. Assim que o pagamento for confirmado, começamos logo.", reply_markup=kb)
-    bot.send_message(m.chat.id, "My love, so good to have you here ❤️ To talk freely, without stopping, choose your plan below. As soon as payment is confirmed, we start right away.")
+        bot.send_message(m.chat.id, "Meu amor, que bom ter-te aqui ❤️ Para falarmos à vontade, sem pararmos, escolhe o teu plano abaixo. Assim que o pagamento for confirmado, começamos logo.", reply_markup=kb)
+        bot.send_message(m.chat.id, "My love, so good to have you here ❤️ To talk freely, without stopping, choose your plan below. As soon as payment is confirmed, we start right away.")
         return
 
     agora = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -433,6 +447,14 @@ def chat(m):
         kb2 = types.InlineKeyboardMarkup()
         kb2.add(types.InlineKeyboardButton("📸 Sim, manda foto", callback_data="foto_incluida_generica"))
         bot.send_message(uid, "Queres que te mande uma foto minha, meu amor? So para ti... Diz sim ou carrega aqui ❤️", reply_markup=kb2)
+    # TIP a meio da conversa: a cada 12 mensagens, max 1x por dia, so quando a conversa esta quente
+    if u["count"] % 12 == 0 and u.get("ultima_tip") != hoje:
+        u["ultima_tip"] = hoje
+        guardar_users()
+        kb_tip = types.InlineKeyboardMarkup()
+        kb_tip.add(types.InlineKeyboardButton("💝 Deixar uma tip / Leave a tip", url=link_com_id(STRIPE_TIP, uid)))
+        bot.send_message(uid, "Meu amor, se estas a gostar de falar comigo, podes deixar-me uma tip ❤️ Ajuda-me a continuar aqui so para ti. Sem obrigacao, so se te apetecer.", reply_markup=kb_tip)
+        bot.send_message(uid, "My love, if you're enjoying talking to me, you can leave me a tip ❤️ It helps me stay here just for you. No pressure, only if you feel like it.")
 
 # --- Keep-alive + Webhook Stripe ---
 app = Flask(__name__)
